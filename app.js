@@ -137,9 +137,32 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
   }
 
   function showSetup() {
-    $("player-names").value = game.players.map(player => player.name).join("\n");
+    $("player-count").value = String(game.players.length);
+    $("player-name-fields").replaceChildren(...Array.from({ length: 6 }, (_, index) => {
+      const field = document.createElement("div");
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.id = `player-name-${index + 1}`;
+      input.type = "text";
+      input.maxLength = 32;
+      input.required = true;
+      input.value = game.players[index]?.name || "";
+      label.htmlFor = input.id;
+      label.textContent = `Player or team ${index + 1}`;
+      field.append(label, input);
+      return field;
+    }));
+    updatePlayerFields();
     $("setup-error").textContent = "";
     openDialog("setup-dialog");
+  }
+
+  function updatePlayerFields() {
+    const count = Number($("player-count").value);
+    [...$("player-name-fields").children].forEach((field, index) => {
+      field.hidden = index >= count;
+      field.querySelector("input").disabled = index >= count;
+    });
   }
 
   function proposePack(pack) {
@@ -158,10 +181,12 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
   $("help-button").addEventListener("click", () => openDialog("help-dialog"));
   for (const id of ["packs-button", "explore-packs"]) $(id).addEventListener("click", () => { $("pack-error").textContent = ""; openDialog("packs-dialog"); });
   for (const id of ["new-button", "play-again"]) $(id).addEventListener("click", showSetup);
+  $("player-count").addEventListener("change", updatePlayerFields);
   $("setup-form").addEventListener("submit", event => {
     event.preventDefault();
     try {
-      const next = createGame(game.pack, $("player-names").value.split("\n").map(name => name.trim()).filter(Boolean));
+      const names = [...$("player-name-fields").querySelectorAll("input:not(:disabled)")].map(input => input.value.trim());
+      const next = createGame(game.pack, names);
       game = next;
       $("setup-dialog").close();
       save();

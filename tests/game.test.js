@@ -97,3 +97,18 @@ test("player setup enforces unique readable names and limits", () => {
   assert.throws(() => createGame(starter, ["", "B"]), /Player name/);
   assert.throws(() => createGame(starter, ["a".repeat(33), "B"]), /32/);
 });
+
+test("games with three, four, or five named players score and rotate correctly", () => {
+  for (const count of [3, 4, 5]) {
+    const names = Array.from({ length: count }, (_, i) => `Player ${i + 1}`);
+    const game = createGame(starter, names);
+    names.forEach((name, i) => {
+      assert.equal(game.active, i);
+      recordResult(game, i, 0, i, 1);
+      assert.equal(game.players[i].score, 100);
+      assert.equal(game.players[i].name, name);
+    });
+    assert.equal(game.active, 0);
+    assert.deepEqual(restoreGame(JSON.parse(JSON.stringify(game))), game);
+  }
+});

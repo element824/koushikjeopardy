@@ -6,7 +6,7 @@ A family-friendly, Jeopardy-inspired quiz board for a shared screen. Original st
 
 ## Play together
 
-Open the page, choose **New game**, and enter 2–6 player or team names. A host reads a tile aloud, reveals its answer, selects the person who answered, then awards or deducts its points. Both scoring choices finish the tile; **Nobody knows** finishes it without changing scores. Each finished tile advances the choosing turn. The host decides whether an answer is equivalent; no special answer phrasing is required.
+Open the page, choose **New game**, select 2–6 players or teams, and enter their names. A host reads a tile aloud, reveals its answer, selects the person who answered, then awards or deducts its points. Both scoring choices finish the tile; **Nobody knows** finishes it without changing scores. Each finished tile advances the choosing turn. The host decides whether an answer is equivalent; no special answer phrasing is required.
 
 The highest score wins, including shared wins for ties. Undo reverses up to 20 finished tiles. A new game keeps the question pack but resets scores. The game saves locally in the same browser when storage is available; clearing browser data removes saved progress. There are no accounts, trackers, external fonts, backend, multiplayer networking, or AI service calls. Imported text is rendered as text, not HTML.
 
