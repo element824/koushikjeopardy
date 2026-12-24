@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b35">
+  <meta name="description" content="A friendly, big-screen family quiz. Pick a category, take a chance, and bring your own question packs.">
+  <title>Quiz Night — A family affair</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="starter-pack.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Quiz Night home"><span class="brand-icon" aria-hidden="true">Q<span>!</span></span><span>QUIZ NIGHT<small>A FAMILY AFFAIR</small></span></a>
+    <nav aria-label="Game tools">
+      <button class="text-button" id="help-button">How to play</button>
+      <button class="button button-outline" id="packs-button"><span aria-hidden="true">＋</span> Question packs</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow"><span class="live-dot"></span> SCREENS DOWN. GAME ON.</p><h1>A little friendly<br> <em>rivalry.</em></h1><p class="intro-copy">Big questions. Wild guesses. Bragging rights.<br>Your next family game night starts here.</p></div>
+      <div class="night-card"><span class="spark" aria-hidden="true">✳</span><p>TONIGHT’S LINEUP</p><h2 id="pack-title"></h2><span id="pack-description"></span><div class="pack-meta" id="pack-meta"></div></div>
+    </section>
+
+    <section class="game-section" aria-label="Quiz game">
+      <div class="game-toolbar"><div><p class="eyebrow">THE BOARD</p><h2>Pick your moment.</h2></div><div class="toolbar-actions"><button class="text-button" id="undo-button">↶ Undo</button><button class="text-button" id="new-button">New game</button></div></div>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div class="game-layout">
+        <aside class="score-panel" aria-label="Scoreboard">
+          <div class="score-heading"><h3>The contenders</h3><span aria-hidden="true">↗</span></div>
+          <p class="muted small">Click a player to give them the floor.</p>
+          <div id="players"></div>
+          <div class="progress-label"><span id="progress-label"></span><span id="progress-percent"></span></div>
+          <progress id="progress" value="0" max="30" aria-label="Questions completed"></progress>
+          <p class="score-tip">No buzzer required.<br>Just a host and your best guess.</p>
+        </aside>
+        <div class="board-container"><div id="board" class="board" aria-label="Question board"></div><p class="board-hint"><span aria-hidden="true">✦</span> Pick a tile. Read it aloud. Let the debate begin.</p></div>
+      </div>
+      <section id="finish" class="finish" aria-live="polite" hidden><p class="eyebrow">THAT’S A WRAP</p><h2 id="winner"></h2><p>Same time next game night?</p><button class="button button-dark" id="play-again">Play again</button></section>
+    </section>
+    <section class="bottom-note"><span class="note-icon" aria-hidden="true">✷</span><div><h3>Your family. Your favourite topics.</h3><p>Space nerds? Film buffs? Make the next round your own with an imported question pack.</p></div><button class="text-button" id="explore-packs">Make it yours <span aria-hidden="true">→</span></button></section>
+  </main>
+  <footer><span>QUIZ NIGHT <span aria-hidden="true">/</span> Made for a good time together.</span><span>No accounts. No ads. Just play.</span></footer>
+
+  <dialog id="clue-dialog" class="clue-dialog" aria-labelledby="clue-category">
+    <div class="dialog-top"><p class="eyebrow" id="clue-category"></p><button class="icon-button" data-close aria-label="Close question">×</button></div>
+    <span class="value-badge" id="clue-value"></span><h2 id="clue-question"></h2>
+    <button class="button button-dark" id="reveal-button">Reveal answer <span aria-hidden="true">↗</span></button>
+    <div id="answer-area" hidden><p class="eyebrow">THE ANSWER</p><p class="answer" id="clue-answer"></p><p class="muted small" id="clue-note"></p><label for="answer-player">Who answered?</label><select id="answer-player"></select><div class="answer-actions"><button class="button button-dark" id="correct-button">Got it right</button><button class="button button-outline" id="wrong-button">Not quite</button></div><p class="muted small">Right adds the tile’s points; wrong deducts them. Both finish this tile.</p></div>
+    <button class="text-button skip-button" id="skip-button">Nobody knows — skip this tile</button>
+  </dialog>
+
+  <dialog id="setup-dialog" aria-labelledby="setup-title">
+    <div class="dialog-top"><p class="eyebrow">GATHER YOUR PEOPLE</p><button class="icon-button" data-close aria-label="Close setup">×</button></div><h2 id="setup-title">Who’s playing?</h2><p class="muted">Use names or team names, one per line. Two to six contenders.</p>
+    <form id="setup-form"><label for="player-names">Player names</label><textarea id="player-names" rows="6" maxlength="246" required></textarea><p class="small muted">Starting a new game resets scores and the board, keeping the current question pack.</p><p id="setup-error" class="error" role="alert"></p><button class="button button-dark" type="submit">Let’s play →</button></form>
+  </dialog>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-top"><p class="eyebrow">HOUSE RULES</p><button class="icon-button" data-close aria-label="Close instructions">×</button></div><h2 id="help-title">A good guess goes a long way.</h2>
+    <ol class="instructions"><li><strong>Gather your crew.</strong> Use New game to enter player or team names. Choose someone to host and read the questions.</li><li><strong>Pick a tile.</strong> The highlighted player chooses a category and point value. Bigger values are intended to be trickier.</li><li><strong>Say your answer out loud.</strong> The host reveals the answer, selects who answered, and awards or deducts the points. “Nobody knows” finishes the tile without changing scores.</li><li><strong>Keep it friendly.</strong> The host accepts equivalent answers. No need to phrase answers as questions. Each scored or skipped tile passes the turn to the next player.</li><li><strong>Highest score wins.</strong> Ties are shared wins. Undo reverses the last scored or skipped tile, up to 20 moves.</li></ol><p class="muted">Progress saves in this browser when local storage is available. Use Question packs to import fresh topics. There is no timer, online buzzer, or automatic answer checking.</p>
+  </dialog>
+
+  <dialog id="packs-dialog" class="packs-dialog" aria-labelledby="packs-title">
+    <div class="dialog-top"><p class="eyebrow">KEEP IT FRESH</p><button class="icon-button" data-close aria-label="Close question packs">×</button></div><h2 id="packs-title">A whole new game night.</h2><p class="muted">Bring a JSON pack on any topic. No API keys, subscriptions, or uploads to a server.</p>
+    <section class="import-box"><label for="pack-file"><strong>Import a question pack</strong><span>Choose a .json file · maximum 128 KB</span></label><input id="pack-file" type="file" accept=".json,application/json"><p class="small muted">A valid pack starts a fresh game with your current players. You’ll confirm before anything resets.</p></section><p id="pack-error" class="error" role="alert"></p>
+    <div class="pack-tools"><button class="button button-outline" id="download-example">Download example JSON</button><button class="text-button" id="starter-button">Restore starter pack</button></div>
+    <details><summary>Generate a pack with your favourite AI tool</summary><p class="small muted">Copy this prompt into an AI tool, replace the topic, and save its JSON output as a .json file. Review every question and answer before importing; AI can make mistakes. Don’t include private information.</p><pre id="generation-prompt"></pre><button class="button button-outline" id="copy-prompt">Copy prompt</button><p class="small muted">This page does not call an AI service. Generation happens separately, using a tool you choose.</p></details>
+    <details><summary>Question pack format</summary><p class="small muted">Use 2–6 categories with the same number of questions (1–5 each). Questions run from easiest to hardest; rows are worth 100, 200, 300, 400, and 500 points. Title, category names, questions, and answers are required. Description and answer notes are optional. The example is ready to import.</p><pre>{
+  "title": "Our next quiz",
+  "description": "A round on our favourite topics",
+  "categories": [
+    {
+      "name": "Topic one",
+      "questions": [
+        { "question": "Your question?", "answer": "The answer", "note": "Optional explanation" }
+      ]
+    },
+    {
+      "name": "Topic two",
+      "questions": [
+        { "question": "Another question?", "answer": "Another answer" }
+      ]
+    }
+  ]
+}</pre></details>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title"><p class="eyebrow">FRESH START</p><h2 id="confirm-title">Load this question pack?</h2><p id="confirm-description"></p><p class="muted">This resets the board and scores. Your player names stay the same.</p><div class="answer-actions"><button class="button button-dark" id="confirm-load">Load pack</button><button class="button button-outline" data-close>Keep current game</button></div></dialog>
+</body>
+</html>
