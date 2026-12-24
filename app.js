@@ -5,7 +5,7 @@
   const { validatePack, createGame, recordResult, undo, restoreGame } = globalThis.QuizGame;
   const STORAGE_KEY = "quiz-night-v1";
   const MAX_FILE_BYTES = 128 * 1024;
-  let game = createGame(globalThis.STARTER_PACK, ["Player 1", "Player 2", "Player 3"]);
+  let game = createGame(globalThis.STARTER_PACK, ["Sanju", "Maya", "Ria"]);
   let currentClue = null;
   let pendingPack = null;
   let focusTile = null;
