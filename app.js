@@ -122,8 +122,7 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
     $("clue-note").textContent = "";
     $("answer-area").hidden = true;
     $("reveal-button").hidden = false;
-    $("reveal-button").disabled = true;
-    $("timer-status").textContent = `You have ${game.timerSeconds} seconds. The answer can be revealed when time is up.`;
+    $("timer-status").textContent = `You have ${game.timerSeconds} seconds. Reveal the answer whenever you’re ready.`;
     $("answer-player").replaceChildren(...game.players.map((player, index) => new Option(player.name, String(index))));
     $("answer-player").value = String(game.active);
     openDialog("clue-dialog");
@@ -143,8 +142,7 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
     $("timer-display").textContent = `${remaining} s`;
     if (remaining === 0) {
       stopTimer();
-      $("timer-status").textContent = "Time’s up! The answer can now be revealed.";
-      $("reveal-button").disabled = false;
+      $("timer-status").textContent = "Time’s up! Reveal the answer when you’re ready.";
     }
   }
 
@@ -224,8 +222,9 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
     }
   });
   $("reveal-button").addEventListener("click", () => {
-    if (!currentClue || $("reveal-button").disabled) return;
+    if (!currentClue) return;
     stopTimer();
+    $("timer-status").textContent = "Timer stopped.";
     const clue = game.pack.categories[currentClue.category].questions[currentClue.row];
     $("clue-answer").textContent = clue.answer;
     $("clue-note").textContent = clue.note || "";
