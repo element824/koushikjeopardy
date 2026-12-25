@@ -9,6 +9,8 @@
   let currentClue = null;
   let pendingPack = null;
   let focusTile = null;
+  let timerInterval = null;
+  let timerDeadline = 0;
 
   const prompt = `Create an original, family-friendly quiz question pack about [YOUR TOPIC].
 Audience: ages 13, 15, and 20, plus adults. Mix accessible questions with satisfying challenges. Avoid graphic, adult, or hateful material.
@@ -108,6 +110,7 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
   }
 
   function showClue(category, row) {
+    stopTimer();
     currentClue = { category, row };
     focusTile = `${category}:${row}`;
     const clue = game.pack.categories[category].questions[row];
@@ -119,14 +122,36 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
     $("clue-note").textContent = "";
     $("answer-area").hidden = true;
     $("reveal-button").hidden = false;
+    $("reveal-button").disabled = true;
+    $("timer-status").textContent = `You have ${game.timerSeconds} seconds. The answer can be revealed when time is up.`;
     $("answer-player").replaceChildren(...game.players.map((player, index) => new Option(player.name, String(index))));
     $("answer-player").value = String(game.active);
     openDialog("clue-dialog");
+    timerDeadline = Date.now() + game.timerSeconds * 1000;
+    updateTimer();
+    timerInterval = setInterval(updateTimer, 100);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerDeadline = 0;
+  }
+
+  function updateTimer() {
+    const remaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+    $("timer-display").textContent = `${remaining} s`;
+    if (remaining === 0) {
+      stopTimer();
+      $("timer-status").textContent = "Time’s up! The answer can now be revealed.";
+      $("reveal-button").disabled = false;
+    }
   }
 
   function finishClue(result) {
     if (!currentClue || (result !== 0 && $("answer-area").hidden)) return;
     recordResult(game, currentClue.category, currentClue.row, Number($("answer-player").value), result);
+    stopTimer();
     $("clue-dialog").close();
     currentClue = null;
     save();
@@ -138,6 +163,7 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
 
   function showSetup() {
     $("player-count").value = String(game.players.length);
+    $("timer-seconds").value = String(game.timerSeconds);
     $("player-name-fields").replaceChildren(...Array.from({ length: 6 }, (_, index) => {
       const field = document.createElement("div");
       const label = document.createElement("label");
@@ -173,6 +199,8 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
 
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
   $("clue-dialog").addEventListener("close", () => {
+    if ($("clue-dialog").open) return;
+    stopTimer();
     currentClue = null;
     const tile = [...$("board").querySelectorAll("button")].find(button => button.dataset.key === focusTile);
     if (tile && !tile.disabled) tile.focus();
@@ -186,7 +214,7 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
     event.preventDefault();
     try {
       const names = [...$("player-name-fields").querySelectorAll("input:not(:disabled)")].map(input => input.value.trim());
-      const next = createGame(game.pack, names);
+      const next = createGame(game.pack, names, $("timer-seconds").valueAsNumber);
       game = next;
       $("setup-dialog").close();
       save();
@@ -196,7 +224,8 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
     }
   });
   $("reveal-button").addEventListener("click", () => {
-    if (!currentClue) return;
+    if (!currentClue || $("reveal-button").disabled) return;
+    stopTimer();
     const clue = game.pack.categories[currentClue.category].questions[currentClue.row];
     $("clue-answer").textContent = clue.answer;
     $("clue-note").textContent = clue.note || "";
@@ -228,7 +257,7 @@ Before returning, check that the JSON parses and all 30 answers are correct.`;
   $("starter-button").addEventListener("click", () => proposePack(validatePack(globalThis.STARTER_PACK)));
   $("confirm-load").addEventListener("click", () => {
     if (!pendingPack) return;
-    game = createGame(pendingPack, game.players.map(player => player.name));
+    game = createGame(pendingPack, game.players.map(player => player.name), game.timerSeconds);
     $("confirm-dialog").close();
     $("packs-dialog").close();
     save();

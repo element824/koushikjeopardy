@@ -108,7 +108,31 @@ test("games with three, four, or five named players score and rotate correctly",
       assert.equal(game.players[i].score, 100);
       assert.equal(game.players[i].name, name);
     });
+
     assert.equal(game.active, 0);
     assert.deepEqual(restoreGame(JSON.parse(JSON.stringify(game))), game);
   }
+});
+
+test("timer duration defaults, validates, and survives save restoration", () => {
+  assert.equal(fresh().timerSeconds, 30);
+  for (const seconds of [1, 45, 300]) {
+    const game = createGame(starter, ["Alex", "Sam"], seconds);
+    assert.equal(restoreGame(JSON.parse(JSON.stringify(game))).timerSeconds, seconds);
+  }
+  for (const seconds of [0, -1, 301, 1.5, NaN, "30", null]) {
+    assert.throws(() => createGame(starter, ["Alex", "Sam"], seconds), /seconds/);
+    assert.throws(() => restoreGame({ ...fresh(), timerSeconds: seconds }), /seconds/);
+  }
+});
+
+test("old saved games retain progress and default to a 30-second timer", () => {
+  const game = fresh();
+  recordResult(game, 0, 0, 1, 1);
+  delete game.timerSeconds;
+  const restored = restoreGame(game);
+  assert.equal(restored.timerSeconds, 30);
+  assert.equal(restored.players[1].score, 100);
+  assert.deepEqual(restored.used, ["0:0"]);
+  assert.equal(restored.history.length, 1);
 });

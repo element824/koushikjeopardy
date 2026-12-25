@@ -41,11 +41,12 @@
     return { title, ...(description ? { description } : {}), categories };
   }
 
-  function createGame(pack, names) {
+  function createGame(pack, names, timerSeconds = 30) {
     if (!Array.isArray(names) || names.length < 2 || names.length > 6) throw new Error("Enter between 2 and 6 players.");
     const cleanNames = names.map(name => text(name, "Player name", 32));
     if (new Set(cleanNames.map(name => name.toLowerCase())).size !== cleanNames.length) throw new Error("Give each player a different name.");
-    return { pack: validatePack(pack), players: cleanNames.map(name => ({ name, score: 0 })), used: [], active: 0, history: [] };
+    if (!Number.isInteger(timerSeconds) || timerSeconds < 1 || timerSeconds > 300) throw new Error("Choose a whole number of seconds between 1 and 300.");
+    return { pack: validatePack(pack), players: cleanNames.map(name => ({ name, score: 0 })), timerSeconds, used: [], active: 0, history: [] };
   }
 
   function recordResult(game, category, row, player, result) {
@@ -71,7 +72,7 @@
 
   function restoreGame(input) {
     if (!input || !Array.isArray(input.players)) throw new Error("Saved game is invalid.");
-    const game = createGame(input.pack, input.players.map(player => player?.name));
+    const game = createGame(input.pack, input.players.map(player => player?.name), input.timerSeconds === undefined ? 30 : input.timerSeconds);
     const tileKeys = new Set(game.pack.categories.flatMap((category, c) => category.questions.map((_, q) => `${c}:${q}`)));
     const validUsed = used => Array.isArray(used) && new Set(used).size === used.length && used.every(key => tileKeys.has(key));
     const validScores = scores => Array.isArray(scores) && scores.length === game.players.length && scores.every(score => Number.isSafeInteger(score) && score % 100 === 0 && Math.abs(score) <= 15000);
